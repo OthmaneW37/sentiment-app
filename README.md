@@ -41,6 +41,18 @@ streamlit run ui/app.py                     # interface : http://localhost:8501
 python -m http.server 5500 --directory web  # client web : http://localhost:5500
 ```
 
+### Lancer avec Docker (TP6)
+
+```powershell
+docker compose up -d --build --wait         # API : http://localhost:8000, interface : http://localhost:8501
+docker compose --profile tracking up -d     # ajoute MLflow : http://localhost:5000
+python scripts/smoke_test.py                # test de réception : 9/9
+docker compose down
+```
+
+Le modèle est monté en lecture seule depuis `models/` ; ports et journaux se règlent dans `.env`.
+Mesures et choix : [docs/RAPPORT_TP6.md](docs/RAPPORT_TP6.md).
+
 ### Vérifier
 
 ```powershell

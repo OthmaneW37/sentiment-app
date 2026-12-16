@@ -9,12 +9,11 @@ ira dans /v2 ; /v1 reste tel quel tant qu'un client l'utilise.
 """
 import json
 import logging
-from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from api.model import SEUIL_ABSTENTION, Prediction, SentimentClassifier
+from api.model import MODEL_PATH, SEUIL_ABSTENTION, Prediction, SentimentClassifier
 from api.schemas import (
     ErreurV1,
     HealthResponse,
@@ -25,7 +24,7 @@ from api.schemas import (
 from api.securite import exiger
 
 logger = logging.getLogger("sentiment_api")
-METRIQUES = Path(__file__).resolve().parents[1] / "models" / "metrics.json"
+METRIQUES = MODEL_PATH.with_name("metrics.json")  # à côté du modèle, y compris dans le conteneur
 
 # Les erreurs possibles, déclarées pour que /docs les montre avec leur format
 ERREURS: dict[int | str, dict] = {code: {"model": ErreurV1} for code in (401, 403, 422, 500, 503)}

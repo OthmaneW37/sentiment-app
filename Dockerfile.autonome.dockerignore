@@ -1,0 +1,3 @@
+# Tout est exclu, sauf le modèle : propre à Dockerfile.autonome.
+*
+!models/sentiment.joblib

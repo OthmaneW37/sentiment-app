@@ -5,6 +5,7 @@ Usage :
   python src/predict.py "Livraison rapide, très satisfait"
   >>> from predict import predict ; predict("texte")
 """
+import os
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -12,7 +13,7 @@ from typing import Literal, TypedDict
 
 import joblib
 
-MODELE = Path(__file__).resolve().parents[1] / "models" / "sentiment.joblib"
+MODELE = Path(__file__).resolve().parents[1] / "models" / "sentiment.joblib"  # chemin par défaut
 
 ModelLabel = Literal["negative", "positive"]
 
@@ -22,12 +23,18 @@ class Prediction(TypedDict):
     score: float
 
 
+def chemin_modele() -> Path:
+    """Chemin du modèle : variable MODEL_PATH si elle existe (conteneur du TP6), sinon models/."""
+    return Path(os.getenv("MODEL_PATH") or MODELE)
+
+
 @lru_cache(maxsize=1)
 def charger_modele():
     """Chargé une seule fois par processus, pas à chaque appel."""
-    if not MODELE.exists():
-        raise FileNotFoundError("models/sentiment.joblib absent : lancez python src/train.py")
-    return joblib.load(MODELE)
+    chemin = chemin_modele()
+    if not chemin.exists():
+        raise FileNotFoundError(f"{chemin} absent : lancez python src/train.py")
+    return joblib.load(chemin)
 
 
 def predict(texte: str) -> Prediction:

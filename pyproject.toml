@@ -33,6 +33,9 @@ extend-exclude = ["notebooks"]
 # E4, E7, E9, F : erreurs probables ; I : ordre des imports ; B : constructions à risque
 select = ["E4", "E7", "E9", "F", "I", "B"]
 
+[tool.ruff.lint.per-file-ignores]
+"tests/test_tp6_conformite.py" = ["E741"]   # fichier fourni par le kit du TP6, laissé tel quel
+
 [tool.mypy]
 python_version = "3.11"
 mypy_path = "src"            # pour que mypy trouve predict.py, importé par api/model.py

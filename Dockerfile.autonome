@@ -1,0 +1,5 @@
+# Extension du TP6 : image qui embarque le modèle et démarre sans volume.
+# Prérequis : docker compose build api   (produit sentiment-api:tp6)
+# Contexte  : Dockerfile.autonome.dockerignore remplace ici .dockerignore, qui exclut models/.
+FROM sentiment-api:tp6
+COPY --chown=appuser:appuser models/sentiment.joblib /models/sentiment.joblib
