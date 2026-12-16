@@ -7,6 +7,9 @@ Deux générations de routes cohabitent :
   /health, /predict          la première version, sans clé, conservée pour les clients existants
                              (/predict est marquée « dépréciée » : elle disparaîtra)
   /v1/health, /v1/predict... la version actuelle : clé d'API, rôles, format d'erreur unique
+
+Si RAG_ACTIF=1 (TP 7), les routes /v1/rag s'ajoutent. C'est facultatif parce que l'image Docker du
+TP 6 n'embarque ni PyTorch ni ChromaDB : sans la variable, rien de tout cela n'est importé.
 """
 import logging
 import os
@@ -29,6 +32,7 @@ from api.securite import charger_cles
 load_dotenv()  # lit .env s'il existe ; ne remplace jamais une variable déjà définie
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("sentiment_api")
+RAG_ACTIF = os.getenv("RAG_ACTIF", "0") == "1"
 
 
 @asynccontextmanager
@@ -40,6 +44,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         logger.warning("Aucune clé dans API_KEYS : les routes /v1 protégées répondront 401")
     app.state.classifier = load_model()
     logger.info("Modèle chargé : %s ; %d clé(s) d'API", app.state.classifier.model_name, nb_cles)
+    if RAG_ACTIF:
+        from rag.generate import RagPipeline  # import tardif : bibliothèques lourdes
+
+        app.state.rag = RagPipeline()  # embeddings, index et client LLM : créés une seule fois
+        logger.info("RAG activé : routes /v1/rag")
     yield
     logger.info("Arrêt de l'API")
 
@@ -63,6 +72,10 @@ app.add_middleware(
     allow_headers=["Content-Type", "X-API-Key"],
 )
 app.include_router(v1.router)
+if RAG_ACTIF:
+    from api.rag_router import router as rag_router
+
+    app.include_router(rag_router)
 
 # ---------------------------------------------------------------- erreurs
 CODES = {400: "REQUETE_INVALIDE", 401: "NON_AUTHENTIFIE", 403: "ACCES_REFUSE", 404: "INTROUVABLE",

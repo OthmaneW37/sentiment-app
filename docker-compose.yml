@@ -9,6 +9,7 @@ services:
     env_file: .env
     environment:
       MODEL_PATH: /models/sentiment.joblib
+      RAG_ACTIF: "0"   # le RAG du TP7 tourne sur le poste, à côté d'Ollama, pas dans cette image
     ports:
       - "${API_PORT:-8000}:8000"
     volumes:

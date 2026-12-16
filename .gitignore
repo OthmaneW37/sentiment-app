@@ -44,3 +44,8 @@ htmlcov/
 # TP 4 : paquet
 src/sentiment_app/modele/*.joblib
 docs/livrable-tp4.txt
+
+# TP7 : corpus et jeu d'évaluation versionnés ; l'index se reconstruit (python -m rag.ingest)
+!data/corpus/
+!data/eval/
+data/chroma/

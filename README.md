@@ -53,6 +53,24 @@ docker compose down
 Le modèle est monté en lecture seule depuis `models/` ; ports et journaux se règlent dans `.env`.
 Mesures et choix : [docs/RAPPORT_TP6.md](docs/RAPPORT_TP6.md).
 
+### Interroger le cours avec le RAG local (TP7)
+
+Prérequis : [Ollama](https://ollama.com) et `ollama pull qwen2.5:3b`. Tout tourne sur le poste, rien ne sort.
+
+```powershell
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-rag.txt
+Get-Content .env.rag.example -Encoding UTF8 | Add-Content .env -Encoding UTF8    # dont RAG_ACTIF=1
+python verif_tp7.py                                  # prérequis : 7/7
+python -m rag.ingest                                 # indexe data/corpus
+uvicorn api.main:app --port 8000                     # ajoute /v1/rag/ask, /ingest et /stats
+streamlit run ui/rag_app.py --server.port 8502       # interface : http://localhost:8502
+python -m rag.eval                                   # métriques sur 17 questions
+```
+
+Sans `RAG_ACTIF=1`, l'API reste celle du TP6 : l'image Docker n'embarque ni PyTorch ni ChromaDB.
+Mesures, choix et limites : [docs/RAPPORT_TP7.md](docs/RAPPORT_TP7.md).
+
 ### Vérifier
 
 ```powershell
